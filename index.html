@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="羊羊日常小管家" />
+  <meta name="theme-color" content="#FFFDF9" />
+  <title>羊羊日常小管家 🐑</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FFFDF9;
+      --peach-soft: #FFE4E1;
+      --peach-main: #FF8FA3;
+      --lavender-soft: #EFE6FD;
+      --lavender-main: #9D7FEA;
+      --mint-soft: #E2F7EE;
+      --mint-main: #3BB286;
+      --lemon-soft: #FFF7D6;
+      --text-dark: #4A4252;
+      --text-muted: #8C8296;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Quicksand', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-dark);
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #FFF8F6 0%, #FFFDF9 35%, #FAF7FF 100%);
+      padding-bottom: 92px;
+      position: relative;
+      box-shadow: 0 0 30px rgba(157, 127, 234, 0.08);
+    }
+
+    .cute-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      box-shadow: 0 6px 18px rgba(74, 66, 82, 0.05);
+      border: 1.5px solid rgba(255, 228, 225, 0.75);
+    }
+
+    .tab-panel {
+      display: none;
+      animation: fadeUp 0.25s ease-out;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 羊仔互動動畫 */
+    @keyframes sheepIdle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-3px) rotate(1deg); }
+    }
+
+    @keyframes sheepEat {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      25% { transform: translateY(6px) rotate(-8deg); }
+      50% { transform: translateY(2px) rotate(-4deg); }
+      75% { transform: translateY(6px) rotate(-8deg); }
+    }
+
+    @keyframes sheepPlay {
+      0%, 100% { transform: translateY(0) scale(1); }
+      30% { transform: translateY(-16px) scale(1.05) rotate(-5deg); }
+      60% { transform: translateY(-10px) scale(1.03) rotate(5deg); }
+    }
+
+    @keyframes sheepSleep {
+      0%, 100% { transform: scale(1) translateY(2px); }
+      50% { transform: scale(1.04, 0.96) translateY(4px); }
+    }
+
+    @keyframes sheepPet {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.03); }
+      75% { transform: rotate(6deg) scale(1.03); }
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-18px) scale(1.15); }
+    }
+
+    .anim-idle { animation: sheepIdle 2.6s ease-in-out infinite; }
+    .anim-eat { animation: sheepEat 0.65s ease-in-out 3; }
+    .anim-play { animation: sheepPlay 0.55s ease-in-out 3; }
+    .anim-sleep { animation: sheepSleep 2.2s ease-in-out infinite; }
+    .anim-pet { animation: sheepPet 0.5s ease-in-out 3; }
+
+    .float-badge {
+      animation: floatUp 1.5s ease-out forwards;
+    }
+
+    /* 自訂捲軸隱藏 */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    input, select, textarea {
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部常駐寵物區：羊仔 -->
+    <header class="sticky top-0 z-30 bg-[#FFF9F7]/95 backdrop-blur-md px-4 pt-3 pb-2.5 border-b border-[#FFE4E1]">
+      <div class="cute-card p-3 bg-gradient-to-r from-[#FFF5F7] via-[#FFFFFF] to-[#F5F0FF]">
+        <div class="flex items-center justify-between gap-2">
+          <!-- 左側：Shaun the Sheep 風格可愛羊仔 SVG -->
+          <div class="relative flex flex-col items-center justify-center w-24 shrink-0">
+            <div id="sheep-fx" class="absolute -top-2 right-1 text-base font-bold pointer-events-none"></div>
+            <div id="sheep-avatar" class="anim-idle cursor-pointer" onclick="interactSheep('pet')" title="點一點摸摸羊仔">
+              <svg width="82" height="72" viewBox="0 0 120 105" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- 小腳腳 -->
+                <rect x="42" y="78" width="7" height="18" rx="3.5" fill="#2D2932"/>
+                <rect x="54" y="80" width="7" height="17" rx="3.5" fill="#2D2932"/>
+                <rect x="68" y="78" width="7" height="18" rx="3.5" fill="#2D2932"/>
+                <!-- 蓬鬆羊毛身體 -->
+                <circle cx="48" cy="60" r="18" fill="#FFFFFF" stroke="#E6DFEC" stroke-width="2"/>
+                <circle cx="66" cy="58" r="20" fill="#FFFFFF" stroke="#E6DFEC" stroke-width="2"/>
+                <circle cx="80" cy="64" r="15" fill="#FFFFFF" stroke="#E6DFEC" stroke-width="2"/>
+                <circle cx="58" cy="68" r="17" fill="#FFFFFF"/>
+                <circle cx="72" cy="68" r="15" fill="#FFFFFF"/>
+                <!-- 垂耳 (Shaun 特色長黑耳) -->
+                <ellipse cx="22" cy="48" rx="11" ry="5.5" transform="rotate(-22 22 48)" fill="#2D2932"/>
+                <ellipse cx="56" cy="46" rx="11" ry="5.5" transform="rotate(22 56 46)" fill="#2D2932"/>
+                <!-- 黑面長臉 -->
+                <rect x="27" y="34" width="24" height="33" rx="12" fill="#2D2932"/>
+                <!-- 頭頂蓬鬆小毛球 -->
+                <circle cx="33" cy="31" r="7" fill="#FFFFFF" stroke="#E6DFEC" stroke-width="1.5"/>
+                <circle cx="41" cy="29" r="8" fill="#FFFFFF" stroke="#E6DFEC" stroke-width="1.5"/>
+                <circle cx="48" cy="32" r="6.5" fill="#FFFFFF" stroke="#E6DFEC" stroke-width="1.5"/>
+                <!-- 大眼睛 (正常狀態) -->
+                <g id="sheep-eyes-normal">
+                  <circle cx="34.5" cy="45" r="4.2" fill="#FFFFFF"/>
+                  <circle cx="43.5" cy="45" r="4.2" fill="#FFFFFF"/>
+                  <circle cx="35.2" cy="45" r="2.1" fill="#1E1B22"/>
+                  <circle cx="44.2" cy="45" r="2.1" fill="#1E1B22"/>
+                  <circle cx="36" cy="44" r="0.8" fill="#FFFFFF"/>
+                  <circle cx="45" cy="44" r="0.8" fill="#FFFFFF"/>
+                </g>
+                <!-- 開心/瞓覺彎彎眼 (預設隱藏) -->
+                <g id="sheep-eyes-happy" style="display:none;">
+                  <path d="M31 46 Q34.5 41 38 46" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                  <path d="M40 46 Q43.5 41 47 46" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                </g>
+                <!-- 腮紅與小鼻孔/微笑 -->
+                <ellipse cx="31.5" cy="52" rx="2.5" ry="1.5" fill="#FF8FA3" opacity="0.85"/>
+                <ellipse cx="46.5" cy="52" rx="2.5" ry="1.5" fill="#FF8FA3" opacity="0.85"/>
+                <path d="M36 56 Q39 59 42 56" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+                <!-- 餵食小草 (預設隱藏) -->
+                <g id="sheep-grass" style="display:none;">
+                  <path d="M26 58 Q18 54 14 60" stroke="#3BB286" stroke-width="2.5" stroke-linecap="round"/>
+                  <path d="M27 59 Q19 61 16 66" stroke="#52C99B" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFE4E1] text-[#D95D76] -mt-1">🐑 羊羊</span>
+          </div>
+
+          <!-- 右側：狀態數值條 + 對話氣泡 -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-1">
+              <div id="sheep-speech" class="text-xs font-medium text-[#5C5166] bg-[#FFF8E7] border border-[#FDE68A] px-2.5 py-1 rounded-xl truncate w-full">
+                咩～今日都要飲夠水同開心打卡呀！✨
+              </div>
+            </div>
+
+            <!-- 3 項狀態數值：飽足度、快樂、精神 -->
+            <div class="grid grid-cols-3 gap-1.5 mt-1.5 text-[11px]">
+              <div class="bg-[#FFF5F7] p-1.5 rounded-xl">
+                <div class="flex justify-between font-bold text-[#E0637C] mb-0.5">
+                  <span>🌾飽足</span>
+                  <span id="stat-full-val">80%</span>
+                </div>
+                <div class="w-full h-1.5 bg-[#FFE0E6] rounded-full overflow-hidden">
+                  <div id="stat-full-bar" class="h-full bg-[#FF8FA3] rounded-full transition-all duration-300" style="width: 80%"></div>
+                </div>
+              </div>
+
+              <div class="bg-[#F5F0FF] p-1.5 rounded-xl">
+                <div class="flex justify-between font-bold text-[#8362D6] mb-0.5">
+                  <span>💖快樂</span>
+                  <span id="stat-happy-val">85%</span>
+                </div>
+                <div class="w-full h-1.5 bg-[#E6DAFC] rounded-full overflow-hidden">
+                  <div id="stat-happy-bar" class="h-full bg-[#9D7FEA] rounded-full transition-all duration-300" style="width: 85%"></div>
+                </div>
+              </div>
+
+              <div class="bg-[#ECFBF4] p-1.5 rounded-xl">
+                <div class="flex justify-between font-bold text-[#2D966F] mb-0.5">
+                  <span>⚡精神</span>
+                  <span id="stat-energy-val">75%</span>
+                </div>
+                <div class="w-full h-1.5 bg-[#CCF2E1] rounded-full overflow-hidden">
+                  <div id="stat-energy-bar" class="h-full bg-[#3BB286] rounded-full transition-all duration-300" style="width: 75%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 羊仔 4 個互動按鈕：餵食、一齊玩、休息、摸摸 -->
+        <div class="grid grid-cols-4 gap-1.5 mt-2.5 pt-2 border-t border-[#F7EEF5]">
+          <button onclick="interactSheep('feed')" class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-[#FFF0F3] hover:bg-[#FFE0E6] active:scale-95 transition text-xs font-bold text-[#D95D76]">
+            <span>🌾</span><span>餵食</span>
+          </button>
+          <button onclick="interactSheep('play')" class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-[#F3ECFF] hover:bg-[#E7DAFF] active:scale-95 transition text-xs font-bold text-[#7C5AC2]">
+            <span>🎾</span><span>一齊玩</span>
+          </button>
+          <button onclick="interactSheep('rest')" class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-[#E7F9F1] hover:bg-[#D0F3E4] active:scale-95 transition text-xs font-bold text-[#2B8F69]">
+            <span>💤</span><span>休息</span>
+          </button>
+          <button onclick="interactSheep('pet')" class="flex items-center justify-center gap-1 py-1.5 px-1 rounded-xl bg-[#FFF8DF] hover:bg-[#FFEFBA] active:scale-95 transition text-xs font-bold text-[#B8861B]">
+            <span>🥰</span><span>摸摸</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 主內容區開始 -->
+    <main class="px-4 pt-3 space-y-4">
+<!-- === PART 1 END === -->
+<!-- === PART 2 START === -->
+      <!-- 分頁 1：今日 -->
+      <section id="tab-today" class="tab-panel active space-y-4">
+        <!-- 1A. 山羊座 & 天蠍座每日運程（做法 B：API 優先 + 自動 fallback 內置每日運程） -->
+        <div class="cute-card p-3.5 bg-gradient-to-br from-[#F7F2FF] via-[#FFFFFF] to-[#FFF4F7]">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">✨</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">今日雙子星運程（山羊 ＆ 天蠍）</h2>
+            </div>
+            <button onclick="refreshHoroscope(true)" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#EFE6FD] text-[#7C5AC2] hover:bg-[#E2D4FC] active:scale-95 transition">
+              🔄 更新運程
+            </button>
+          </div>
+          <div id="horoscope-source-note" class="text-[10px] text-[#8C8296] mb-2">正在載入今日運程...</div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <!-- 山羊座卡片 -->
+            <div class="rounded-2xl p-2.5 bg-[#FBF9FF] border border-[#E9DFFC]">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-[#6E4FC2]">♑ 山羊座</span>
+                <span id="cap-lucky-num" class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#EFE6FD] text-[#6E4FC2]">#--</span>
+              </div>
+              <div class="text-[11px] text-[#7C7288] mb-1">
+                幸運色：<span id="cap-lucky-color" class="font-bold text-[#4A4252]">--</span>
+              </div>
+              <p id="cap-desc" class="text-xs leading-relaxed text-[#4A4252]">載入中...</p>
+            </div>
+
+            <!-- 天蠍座卡片 -->
+            <div class="rounded-2xl p-2.5 bg-[#FFF8FA] border border-[#FFE0E8]">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-[#D45572]">♏ 天蠍座</span>
+                <span id="sco-lucky-num" class="text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-[#FFE4E9] text-[#D45572]">#--</span>
+              </div>
+              <div class="text-[11px] text-[#7C7288] mb-1">
+                幸運色：<span id="sco-lucky-color" class="font-bold text-[#4A4252]">--</span>
+              </div>
+              <p id="sco-desc" class="text-xs leading-relaxed text-[#4A4252]">載入中...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1B. 飲水追蹤器（預設 2000ml，+200ml 與 +450ml 按鈕） -->
+        <div class="cute-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">💧</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">每日飲水追蹤</h2>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="water-text" class="text-xs font-bold text-[#3B82F6]">0 / 2000 ml</span>
+              <button onclick="resetWater()" class="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-500 hover:bg-gray-200">歸零</button>
+            </div>
+          </div>
+
+          <!-- 水量進度條 -->
+          <div class="w-full h-3.5 bg-[#EBF4FF] rounded-full overflow-hidden p-0.5 mb-2.5">
+            <div id="water-bar" class="h-full bg-gradient-to-r from-[#7CC4FA] to-[#4A90E2] rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <!-- +200ml 與 +450ml 快捷按鈕 + 自訂目標 -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1">
+              <button onclick="addWater(200)" class="flex-1 py-2 rounded-2xl bg-[#EBF5FF] hover:bg-[#D8ECFF] active:scale-95 transition text-xs font-bold text-[#2563EB]">
+                +200ml
+              </button>
+              <button onclick="addWater(450)" class="flex-1 py-2 rounded-2xl bg-[#E2F7EE] hover:bg-[#CBEFE0] active:scale-95 transition text-xs font-bold text-[#1F8A63]">
+                +450ml
+              </button>
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-[#8C8296]">
+              <span>目標</span>
+              <input id="water-goal-input" type="number" step="50" min="500" max="6000" value="2000" onchange="updateWaterGoal(this.value)" class="w-16 px-2 py-1 rounded-xl border border-[#E5DFEC] text-center font-bold text-[#4A4252] text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 1C. 每日自訂習慣打卡 -->
+        <div class="cute-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🌸</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">今日自訂習慣打卡</h2>
+            </div>
+            <span id="habit-progress-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#E2F7EE] text-[#2B8F69]">0 / 0 完成</span>
+          </div>
+
+          <div id="custom-habits-list" class="space-y-2 mb-2.5"></div>
+
+          <div class="flex gap-2">
+            <input id="new-habit-input" type="text" placeholder="新增自訂習慣（例如：早睡、伸展）..." class="flex-1 px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+            <button onclick="addCustomHabit()" class="px-3.5 py-2 rounded-2xl bg-[#9D7FEA] hover:bg-[#8A69DF] active:scale-95 transition text-xs font-bold text-white shrink-0">
+              + 新增
+            </button>
+          </div>
+        </div>
+
+        <!-- 1D. 待辦事項 To-Do List -->
+        <div class="cute-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">📝</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">待辦事項 To-Do List</h2>
+            </div>
+            <button onclick="clearCompletedTodos()" class="text-[11px] text-[#8C8296] hover:text-[#D95D76]">清除已完成</button>
+          </div>
+
+          <div id="todo-list" class="space-y-2 mb-2.5"></div>
+
+          <div class="flex gap-2">
+            <input id="new-todo-input" type="text" placeholder="輸入今日待辦事項..." class="flex-1 px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#FF8FA3]" />
+            <button onclick="addTodo()" class="px-3.5 py-2 rounded-2xl bg-[#FF8FA3] hover:bg-[#F5788F] active:scale-95 transition text-xs font-bold text-white shrink-0">
+              + 加入
+            </button>
+          </div>
+        </div>
+
+        <!-- 1E. 提醒設定與 JSON 備份（整合於今日分頁底部） -->
+        <div class="cute-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">⏰</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">提醒時間與週期設定</h2>
+            </div>
+            <button onclick="requestNotificationPermission()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FFF7D6] text-[#A87A14] hover:bg-[#FFEFB5] transition">
+              🔔 開啟通知權限
+            </button>
+          </div>
+
+          <div id="reminders-list" class="space-y-2 mb-3"></div>
+
+          <div class="pt-2.5 border-t border-[#F3EEF8] flex flex-wrap items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-[#6E637A]">💾 單機資料備份（JSON）</span>
+            <div class="flex items-center gap-2">
+              <button onclick="exportBackupJSON()" class="px-3 py-1.5 rounded-xl bg-[#EFE6FD] hover:bg-[#E1D2FC] text-xs font-bold text-[#6E4FC2] transition">
+                匯出備份
+              </button>
+              <label class="px-3 py-1.5 rounded-xl bg-[#E2F7EE] hover:bg-[#CEEFE1] text-xs font-bold text-[#247A5A] cursor-pointer transition">
+                匯入還原
+                <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+<!-- === PART 2 END === -->
+<!-- === PART 3 START === -->
+      <!-- 分頁 2：Supplement 區 -->
+      <section id="tab-supplements" class="tab-panel space-y-4">
+        <div class="cute-card p-3.5 bg-gradient-to-r from-[#FFF7F9] to-[#F6F2FF]">
+          <div class="flex items-center justify-between mb-1">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">💊</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">每日 Supplements 服用打卡</h2>
+            </div>
+            <button onclick="resetTodaySupplements()" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#FFE4E1] text-[#D95D76] hover:bg-[#FFD4CF] transition">
+              重設今日勾選
+            </button>
+          </div>
+          <p class="text-[11px] text-[#8C8296]">按早／晚時段整理，食完一撳即刻打勾記錄！</p>
+        </div>
+
+        <!-- 新增 Supplement 表單 -->
+        <div class="cute-card p-3.5 space-y-2.5">
+          <h3 class="text-xs font-bold text-[#6E4FC2]">➕ 新增固定 Supplement</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="supp-name-input" type="text" placeholder="名稱（如：維他命C、益生菌）" class="col-span-2 px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+            <input id="supp-dose-input" type="text" placeholder="藥量（如：1粒 / 2包）" class="px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+            <select id="supp-time-input" class="px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs font-bold text-[#4A4252] focus:outline-none focus:border-[#9D7FEA]">
+              <option value="morning">🌅 早上服用</option>
+              <option value="evening">🌙 晚上服用</option>
+            </select>
+          </div>
+          <button onclick="addSupplement()" class="w-full py-2 rounded-2xl bg-[#9D7FEA] hover:bg-[#8B6CE0] active:scale-98 transition text-xs font-bold text-white">
+            加入 Supplement 清單
+          </button>
+        </div>
+
+        <!-- 早上時段列表 -->
+        <div class="cute-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-[#D97706] bg-[#FEF3C7] px-2.5 py-0.5 rounded-full">🌅 早上時段</span>
+            <span id="supp-morning-count" class="text-[11px] font-bold text-[#8C8296]">0 / 0</span>
+          </div>
+          <div id="supp-morning-list" class="space-y-2"></div>
+        </div>
+
+        <!-- 晚上時段列表 -->
+        <div class="cute-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-[#6E4FC2] bg-[#EFE6FD] px-2.5 py-0.5 rounded-full">🌙 晚上時段</span>
+            <span id="supp-evening-count" class="text-[11px] font-bold text-[#8C8296]">0 / 0</span>
+          </div>
+          <div id="supp-evening-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 分頁 3：身體運動（體重折線圖 + 運動記錄與月曆） -->
+      <section id="tab-fitness" class="tab-panel space-y-4">
+        <!-- 3A. 體重記錄與趨勢折線圖 -->
+        <div class="cute-card p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">⚖️</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">體重記錄與趨勢圖</h2>
+            </div>
+            <span id="latest-weight-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FFE4E1] text-[#D95D76]">最新：-- kg</span>
+          </div>
+
+          <div class="flex gap-2 mb-3">
+            <input id="weight-input" type="number" step="0.1" placeholder="輸入今日體重 (kg)" class="flex-1 px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#FF8FA3]" />
+            <button onclick="addWeightRecord()" class="px-4 py-2 rounded-2xl bg-[#FF8FA3] hover:bg-[#F3768D] active:scale-95 transition text-xs font-bold text-white shrink-0">
+              記錄體重
+            </button>
+          </div>
+
+          <!-- 折線圖容器 -->
+          <div class="bg-[#FFF9FB] border border-[#FFE8EE] rounded-2xl p-2.5">
+            <div id="weight-chart-container" class="w-full h-36 flex items-center justify-center text-xs text-[#8C8296]">
+              尚未有足夠體重數據
+            </div>
+          </div>
+
+          <!-- 最近體重紀錄小標籤 -->
+          <div id="weight-history-chips" class="flex gap-1.5 overflow-x-auto no-scrollbar pt-2"></div>
+        </div>
+
+        <!-- 3B. 運動記錄與每月運動月曆 -->
+        <div class="cute-card p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="text-base">🏃‍♀️</span>
+              <h2 class="text-sm font-bold text-[#4A4252]">運動打卡與本月運動月曆</h2>
+            </div>
+            <span id="month-workout-days" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#E2F7EE] text-[#247A5A]">本月已動 0 天</span>
+          </div>
+
+          <!-- 運動輸入區 -->
+          <div class="grid grid-cols-3 gap-2">
+            <input id="workout-type-input" type="text" placeholder="運動項目（如：羽毛球）" class="col-span-2 px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#3BB286]" />
+            <input id="workout-mins-input" type="number" placeholder="分鐘" class="px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#3BB286]" />
+            <input id="workout-date-input" type="date" class="col-span-2 px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs text-[#4A4252] focus:outline-none focus:border-[#3BB286]" />
+            <button onclick="addWorkoutRecord()" class="py-2 rounded-2xl bg-[#3BB286] hover:bg-[#2F9E75] active:scale-95 transition text-xs font-bold text-white">
+              + 打卡
+            </button>
+          </div>
+
+          <!-- 月曆標記區 -->
+          <div class="bg-[#F6FCF9] border border-[#D6F3E6] rounded-2xl p-3">
+            <div class="flex items-center justify-between mb-2">
+              <button onclick="changeCalendarMonth(-1)" class="w-7 h-7 rounded-full bg-white shadow-sm text-xs font-bold text-[#4A4252]">◀</button>
+              <span id="calendar-month-label" class="text-xs font-bold text-[#247A5A]">2026年 12月</span>
+              <button onclick="changeCalendarMonth(1)" class="w-7 h-7 rounded-full bg-white shadow-sm text-xs font-bold text-[#4A4252]">▶</button>
+            </div>
+            <div class="grid grid-cols-7 text-center text-[10px] font-bold text-[#8C8296] mb-1">
+              <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+            </div>
+            <div id="workout-calendar-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+          </div>
+
+          <!-- 最近運動列表 -->
+          <div>
+            <h3 class="text-xs font-bold text-[#6E637A] mb-1.5">近期運動紀錄</h3>
+            <div id="workout-records-list" class="space-y-1.5 max-h-44 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+<!-- === PART 3 END === -->
+<!-- === PART 4 START === -->
+      <!-- 分頁 4：美容區 -->
+      <section id="tab-beauty" class="tab-panel space-y-4">
+        <div class="cute-card p-3.5 bg-gradient-to-r from-[#FFF5F8] to-[#FFFBF2]">
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="text-base">🪞</span>
+            <h2 class="text-sm font-bold text-[#4A4252]">每日美容與居家護理日誌</h2>
+          </div>
+          <p class="text-[11px] text-[#8C8296]">記低敷過邊款 Mask、用過咩美容儀或出街做 Facial，方便追蹤保養週期～</p>
+        </div>
+
+        <!-- 新增美容護理紀錄表單 -->
+        <div class="cute-card p-3.5 space-y-2.5">
+          <div class="grid grid-cols-3 gap-1.5" id="beauty-category-pills">
+            <button type="button" onclick="selectBeautyCat('mask')" data-cat="mask" class="beauty-cat-btn py-1.5 px-2 rounded-xl text-xs font-bold bg-[#FFE4E1] text-[#D95D76] border border-[#FF8FA3]">
+              🎭 敷 Mask
+            </button>
+            <button type="button" onclick="selectBeautyCat('device')" data-cat="device" class="beauty-cat-btn py-1.5 px-2 rounded-xl text-xs font-bold bg-[#FAF8FC] text-[#6E637A] border border-[#EAE4F2]">
+              🪄 美容儀
+            </button>
+            <button type="button" onclick="selectBeautyCat('treatment')" data-cat="treatment" class="beauty-cat-btn py-1.5 px-2 rounded-xl text-xs font-bold bg-[#FAF8FC] text-[#6E637A] border border-[#EAE4F2]">
+              💆‍♀️ 美容項目
+            </button>
+          </div>
+
+          <input id="beauty-item-input" type="text" placeholder="輸入款式／儀器／項目（如：保濕面膜、嫩光槍 EMS）" class="w-full px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#FF8FA3]" />
+
+          <div class="flex gap-2">
+            <input id="beauty-note-input" type="text" placeholder="備註感受（選填，如：用完好水潤）" class="flex-1 px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#FF8FA3]" />
+            <input id="beauty-date-input" type="date" class="w-32 px-2.5 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs text-[#4A4252]" />
+          </div>
+
+          <button onclick="addBeautyRecord()" class="w-full py-2 rounded-2xl bg-[#FF8FA3] hover:bg-[#F3768D] active:scale-98 transition text-xs font-bold text-white">
+            ✨ 記錄今日美容護理
+          </button>
+        </div>
+
+        <!-- 護理紀錄分類篩選 + 列表 -->
+        <div class="cute-card p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-[#4A4252]">📋 護理歷史紀錄</h3>
+            <div class="flex gap-1 text-[11px]">
+              <button onclick="filterBeautyLogs('all')" id="beauty-filter-all" class="px-2 py-0.5 rounded-full bg-[#4A4252] text-white font-bold">全部</button>
+              <button onclick="filterBeautyLogs('mask')" id="beauty-filter-mask" class="px-2 py-0.5 rounded-full bg-[#F3EEF8] text-[#6E637A]">Mask</button>
+              <button onclick="filterBeautyLogs('device')" id="beauty-filter-device" class="px-2 py-0.5 rounded-full bg-[#F3EEF8] text-[#6E637A]">美容儀</button>
+              <button onclick="filterBeautyLogs('treatment')" id="beauty-filter-treatment" class="px-2 py-0.5 rounded-full bg-[#F3EEF8] text-[#6E637A]">項目</button>
+            </div>
+          </div>
+          <div id="beauty-records-list" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- 分頁 5：分期帳本 -->
+      <section id="tab-installments" class="tab-panel space-y-4">
+        <!-- 頂部統計總覽 -->
+        <div class="cute-card p-4 bg-gradient-to-br from-[#F3ECFF] via-[#FFFFFF] to-[#FFF0F4]">
+          <div class="flex items-center gap-1.5 mb-2">
+            <span class="text-base">💳</span>
+            <h2 class="text-sm font-bold text-[#4A4252]">信用卡分期帳本總覽</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white/90 rounded-2xl p-3 border border-[#E9DFFC]">
+              <div class="text-[11px] font-bold text-[#8C8296]">本月應繳分期總額</div>
+              <div id="inst-monthly-total" class="text-lg font-bold text-[#6E4FC2] mt-0.5">$0</div>
+            </div>
+            <div class="bg-white/90 rounded-2xl p-3 border border-[#FFE0E8]">
+              <div class="text-[11px] font-bold text-[#8C8296]">所有分期剩餘尾數</div>
+              <div id="inst-remaining-total" class="text-lg font-bold text-[#D95D76] mt-0.5">$0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 新增分期項目表單 -->
+        <div class="cute-card p-3.5 space-y-2.5">
+          <h3 class="text-xs font-bold text-[#6E4FC2]">➕ 新增信用卡分期</h3>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="inst-title-input" type="text" placeholder="項目名稱（如：美容療程）" class="px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+            <input id="inst-card-input" type="text" placeholder="卡別（如：HSBC /渣打）" class="px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+            <input id="inst-amount-input" type="number" placeholder="每期金額 ($)" class="px-3 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+            <div class="flex gap-1.5">
+              <input id="inst-paid-input" type="number" min="0" placeholder="已還期數" class="w-1/2 px-2.5 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+              <input id="inst-total-input" type="number" min="1" placeholder="總期數" class="w-1/2 px-2.5 py-2 rounded-2xl bg-[#FAF8FC] border border-[#EAE4F2] text-xs focus:outline-none focus:border-[#9D7FEA]" />
+            </div>
+          </div>
+          <button onclick="addInstallment()" class="w-full py-2 rounded-2xl bg-[#9D7FEA] hover:bg-[#8B6CE0] active:scale-98 transition text-xs font-bold text-white">
+            加入分期項目
+          </button>
+        </div>
+
+        <!-- 分期進度條列表 -->
+        <div id="installments-list" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- 底部 5 大導航欄：今日 -> Supplement -> 運動體重 -> 美容區 -> 分期帳本 -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] z-40 bg-white/95 backdrop-blur-md border-t border-[#FFE4E1] px-1.5 py-1.5 shadow-[0_-4px_20px_rgba(74,66,82,0.06)]">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('today')" id="nav-today" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl bg-[#FFE4E1] text-[#D95D76] transition">
+          <span class="text-base leading-none mb-0.5">🏠</span>
+          <span class="text-[10px] font-bold">今日</span>
+        </button>
+        <button onclick="switchTab('supplements')" id="nav-supplements" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#8C8296] hover:bg-[#FAF6FF] transition">
+          <span class="text-base leading-none mb-0.5">💊</span>
+          <span class="text-[10px] font-bold">Supplement</span>
+        </button>
+        <button onclick="switchTab('fitness')" id="nav-fitness" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#8C8296] hover:bg-[#FAF6FF] transition">
+          <span class="text-base leading-none mb-0.5">🏃‍♀️</span>
+          <span class="text-[10px] font-bold">運動體重</span>
+        </button>
+        <button onclick="switchTab('beauty')" id="nav-beauty" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#8C8296] hover:bg-[#FAF6FF] transition">
+          <span class="text-base leading-none mb-0.5">🪞</span>
+          <span class="text-[10px] font-bold">美容區</span>
+        </button>
+        <button onclick="switchTab('installments')" id="nav-installments" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-[#8C8296] hover:bg-[#FAF6FF] transition">
+          <span class="text-base leading-none mb-0.5">💳</span>
+          <span class="text-[10px] font-bold">分期帳本</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+<!-- === PART 4 END === -->
+<!-- === PART 5 START === -->
+  <script>
+    const STORAGE_KEY = 'yangyang_daily_管家_v1';
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    const DEFAULT_HOROSCOPES = {
+      capricorn: [
+        { desc: '腳踏實地推進事情會特別順，記得留少少時間俾自己休息同飲水。', color: '丁香紫', num: '08' },
+        { desc: '今日直覺幾準，唔好諗太多未發生嘅事，先完成手頭最緊要嗰項。', color: '薄荷綠', num: '14' },
+        { desc: '適合整理帳目或plan下步，夜晚早啲收工敷個Mask會叉電好快。', color: '奶油白', num: '22' },
+        { desc: '保持穩陣節奏就贏大半，留意身邊小細節會有意外驚喜。', color: '蜜桃粉', num: '03' }
+      ],
+      scorpio: [
+        { desc: '專注力好高，適合處理需要細心嘅任務，記得唔好一路忙唔記得飲水。', color: '酒紅／莓果色', num: '19' },
+        { desc: '情緒敏感度較高，搵啲治癒系小事（例如摸摸羊仔、聽歌）會舒服好多。', color: '薰衣草紫', num: '07' },
+        { desc: '今日適合斷捨離或者清理積壓待辦事項，做完成個頭會輕晒。', color: '淺灰藍', num: '27' },
+        { desc: '行動力唔錯，想做嘅運動或保養今日郁手就啱啱好。', color: '珊瑚粉', num: '11' }
+      ]
+    };
+
+    function createDefaultState() {
+      return {
+        lastDate: getTodayStr(),
+        pet: {
+          fullness: 80,
+          happiness: 85,
+          energy: 75,
+          speech: '咩～今日都要飲夠水同開心打卡呀！✨'
+        },
+        water: {
+          goal: 2000,
+          todayMl: 0
+        },
+        customHabits: [
+          { id: 'h1', title: '準時食 Supplement', done: false },
+          { id: 'h2', title: '今日敷 Mask / 美容護理', done: false }
+        ],
+        todos: [
+          { id: 't1', text: '飲夠 2000ml 水', done: false },
+          { id: 't2', text: '檢查今個月信用卡分期數目', done: false }
+        ],
+        reminders: [
+          { id: 'r1', label: '食 Supplement', time: '09:00', cycle: '每日', enabled: true },
+          { id: 'r2', label: '敷 Mask / 居家美容儀', time: '21:30', cycle: '隔日 / 週末', enabled: true },
+          { id: 'r3', label: '做 Facial / 深度護理', time: '15:00', cycle: '每週', enabled: false }
+        ],
+        supplements: [
+          { id: 's1', name: '維他命 C / 綜合維他命', dose: '1 粒', timeOfDay: 'morning', takenToday: false },
+          { id: 's2', name: '益生菌', dose: '1 包', timeOfDay: 'morning', takenToday: false },
+          { id: 's3', name: '鎂 / 膠原蛋白補充品', dose: '2 粒', timeOfDay: 'evening', takenToday: false }
+        ],
+        weights: [],
+        workouts: [],
+        beautyLogs: [
+          {
+            id: 'b1',
+            category: 'mask',
+            item: '保濕補水面膜',
+            note: '敷完皮膚摸落幾軟熟',
+            date: getTodayStr()
+          }
+        ],
+        installments: [
+          {
+            id: 'i1',
+            title: '美容院護理套票',
+            card: '信用卡分期',
+            monthlyAmount: 800,
+            paidTerms: 3,
+            totalTerms: 12
+          }
+        ],
+        horoscopeCache: null
+      };
+    }
+
+    let state = loadState();
+    let activeBeautyCat = 'mask';
+    let beautyFilter = 'all';
+    let calendarViewDate = new Date();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = Object.assign(createDefaultState(), JSON.parse(raw));
+        parsed.pet = Object.assign(createDefaultState().pet, parsed.pet || {});
+        parsed.water = Object.assign(createDefaultState().water, parsed.water || {});
+        const today = getTodayStr();
+        if (parsed.lastDate !== today) {
+          parsed.lastDate = today;
+          parsed.water.todayMl = 0;
+          parsed.customHabits = (parsed.customHabits || []).map(h => ({ ...h, done: false }));
+          parsed.supplements = (parsed.supplements || []).map(s => ({ ...s, takenToday: false }));
+          parsed.pet.fullness = Math.max(25, (parsed.pet.fullness || 80) - 15);
+          parsed.pet.energy = Math.max(25, (parsed.pet.energy || 75) - 10);
+          parsed.pet.speech = '新一日開始啦！羊羊喺度陪你打卡～🐑💖';
+        }
+        return parsed;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // 底部 5 分頁切換
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(el => el.classList.remove('active'));
+      const targetPanel = document.getElementById(`tab-${tabName}`);
+      if (targetPanel) targetPanel.classList.add('active');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#FFE4E1]', 'text-[#D95D76]');
+        btn.classList.add('text-[#8C8296]');
+      });
+      const activeBtn = document.getElementById(`nav-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-[#8C8296]');
+        activeBtn.classList.add('bg-[#FFE4E1]', 'text-[#D95D76]');
+      }
+
+      if (tabName === 'fitness') {
+        renderWeightChart();
+        renderWorkoutCalendar();
+      }
+    }
+
+    // 羊仔互動：餵食、一齊玩、休息、摸摸
+    function clampStat(val) {
+      return Math.max(0, Math.min(100, Math.round(val)));
+    }
+
+    function interactSheep(action, customMessage = null) {
+      const avatar = document.getElementById('sheep-avatar');
+      const fx = document.getElementById('sheep-fx');
+      const eyesNormal = document.getElementById('sheep-eyes-normal');
+      const eyesHappy = document.getElementById('sheep-eyes-happy');
+      const grass = document.getElementById('sheep-grass');
+
+      avatar.classList.remove('anim-idle', 'anim-eat', 'anim-play', 'anim-sleep', 'anim-pet');
+      eyesNormal.style.display = 'block';
+      eyesHappy.style.display = 'none';
+      grass.style.display = 'none';
+      void avatar.offsetWidth;
+
+      let badgeText = '✨';
+      let speech = customMessage;
+
+      if (action === 'feed') {
+        state.pet.fullness = clampStat(state.pet.fullness + 15);
+        state.pet.happiness = clampStat(state.pet.happiness + 4);
+        avatar.classList.add('anim-eat');
+        grass.style.display = 'block';
+        eyesHappy.style.display = 'block';
+        eyesNormal.style.display = 'none';
+        badgeText = '🌾 +15%';
+        if (!speech) speech = '咩～好味呀！草草好香甜～😋';
+      } else if (action === 'play') {
+        state.pet.happiness = clampStat(state.pet.happiness + 15);
+        state.pet.energy = clampStat(state.pet.energy - 8);
+        state.pet.fullness = clampStat(state.pet.fullness - 5);
+        avatar.classList.add('anim-play');
+        eyesHappy.style.display = 'block';
+        eyesNormal.style.display = 'none';
+        badgeText = '🎾 💖';
+        if (!speech) speech = '跳跳跳！同你玩最開心啦～🥳';
+      } else if (action === 'rest') {
+        state.pet.energy = clampStat(state.pet.energy + 18);
+        state.pet.happiness = clampStat(state.pet.happiness + 3);
+        avatar.classList.add('anim-sleep');
+        eyesHappy.style.display = 'block';
+        eyesNormal.style.display = 'none';
+        badgeText = '💤 +18%';
+        if (!speech) speech = 'Zzz… 叉緊電，乖乖等羊羊做完嘢～😴';
+      } else {
+        state.pet.happiness = clampStat(state.pet.happiness + 8);
+        state.pet.energy = clampStat(state.pet.energy + 5);
+        avatar.classList.add('anim-pet');
+        eyesHappy.style.display = 'block';
+        eyesNormal.style.display = 'none';
+        badgeText = '🥰 💕';
+        if (!speech) speech = '呀～比你摸頭仔好舒服呀～🥰';
+      }
+
+      state.pet.speech = speech;
+      fx.innerHTML = `<span class="float-badge inline-block text-xs font-bold text-[#D95D76] bg-white/90 px-1.5 py-0.5 rounded-full shadow-sm">${badgeText}</span>`;
+
+      setTimeout(() => {
+        avatar.classList.remove('anim-eat', 'anim-play', 'anim-sleep', 'anim-pet');
+        avatar.classList.add('anim-idle');
+        eyesNormal.style.display = 'block';
+        eyesHappy.style.display = 'none';
+        grass.style.display = 'none';
+      }, 1750);
+
+      saveState();
+      renderPet();
+    }
+
+    function renderPet() {
+      const f = clampStat(state.pet.fullness);
+      const h = clampStat(state.pet.happiness);
+      const e = clampStat(state.pet.energy);
+
+      document.getElementById('stat-full-val').textContent = `${f}%`;
+      document.getElementById('stat-full-bar').style.width = `${f}%`;
+      document.getElementById('stat-happy-val').textContent = `${h}%`;
+      document.getElementById('stat-happy-bar').style.width = `${h}%`;
+      document.getElementById('stat-energy-val').textContent = `${e}%`;
+      document.getElementById('stat-energy-bar').style.width = `${e}%`;
+      document.getElementById('sheep-speech').textContent = state.pet.speech || '咩～今日都要加油呀！✨';
+    }
+
+// 山羊座 & 天蠍座每日運程（做法 B：優先接駁公開星座 API 英文原版，失敗先切換內置運勢庫）
+    function getFallbackHoroscopePair(offset = 0) {
+      const now = new Date();
+      const daySeed = now.getFullYear() * 1000 + (now.getMonth() + 1) * 40 + now.getDate() + offset;
+      const capList = DEFAULT_HOROSCOPES.capricorn;
+      const scoList = DEFAULT_HOROSCOPES.scorpio;
+      return {
+        date: getTodayStr(),
+        sourceLabel: '內置每日運勢庫（離線後備）',
+        capricorn: capList[Math.abs(daySeed) % capList.length],
+        scorpio: scoList[Math.abs(daySeed + 1) % scoList.length]
+      };
+    }
+
+    async function fetchWithTimeout(url, ms = 5000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function fetchSingleSignApi(sign) {
+      // 路線 1：嘗試 Aztro / Horoscope-App 公開 API（帶幸運色與幸運數字）
+      const primaryUrl = `https://horoscope-app-api.vercel.app/api/v1/get-horoscope/daily?sign=${sign}&day=TODAY`;
+      let data = await fetchWithTimeout(primaryUrl, 5000);
+      if (data && data.data && data.data.horoscope_data) {
+        return {
+          desc: data.data.horoscope_data.trim(),
+          color: null,
+          num: null
+        };
+      }
+
+      // 路線 2：若遇到 CORS 限制，改經 AllOrigins 公開代理抓取 Ohmanda 星座 API
+      const targetUrl = encodeURIComponent(`https://ohmanda.com/api/horoscope/${sign}/`);
+      const proxyData = await fetchWithTimeout(`https://api.allorigins.win/get?url=${targetUrl}`, 6000);
+      if (proxyData && proxyData.contents) {
+        try {
+          const parsed = JSON.parse(proxyData.contents);
+          if (parsed && typeof parsed.horoscope === 'string' && parsed.horoscope.trim()) {
+            return {
+              desc: parsed.horoscope.trim(),
+              color: null,
+              num: null
+            };
+          }
+        } catch (e) {}
+      }
+
+      return null;
+    }
+
+    async function refreshHoroscope(force = false) {
+      const today = getTodayStr();
+      if (!force && state.horoscopeCache && state.horoscopeCache.date === today && state.horoscopeCache.isLive) {
+        renderHoroscope(state.horoscopeCache);
+        return;
+      }
+
+      document.getElementById('horoscope-source-note').textContent = '正在連線公開星座 API...';
+      const fallback = getFallbackHoroscopePair(0);
+
+      const [capApi, scoApi] = await Promise.all([
+        fetchSingleSignApi('capricorn'),
+        fetchSingleSignApi('scorpio')
+      ]);
+
+      if (capApi && scoApi) {
+        const liveData = {
+          date: today,
+          isLive: true,
+          sourceLabel: '免費公開星座 API（Live）',
+          capricorn: {
+            desc: capApi.desc,
+            color: capApi.color || fallback.capricorn.color,
+            num: capApi.num || fallback.capricorn.num
+          },
+          scorpio: {
+            desc: scoApi.desc,
+            color: scoApi.color || fallback.scorpio.color,
+            num: scoApi.num || fallback.scorpio.num
+          }
+        };
+        state.horoscopeCache = liveData;
+        saveState();
+        renderHoroscope(liveData);
+        return;
+      }
+
+      state.horoscopeCache = fallback;
+      saveState();
+      renderHoroscope(fallback);
+    }
+
+    function renderHoroscope(data) {
+      document.getElementById('horoscope-source-note').textContent = `日期：${data.date} · 來源：${data.sourceLabel}`;
+      document.getElementById('cap-lucky-num').textContent = `#${data.capricorn.num}`;
+      document.getElementById('cap-lucky-color').textContent = data.capricorn.color;
+      document.getElementById('cap-desc').textContent = data.capricorn.desc;
+
+      document.getElementById('sco-lucky-num').textContent = `#${data.scorpio.num}`;
+      document.getElementById('sco-lucky-color').textContent = data.scorpio.color;
+      document.getElementById('sco-desc').textContent = data.scorpio.desc;
+    }
+    // 飲水追蹤（+200ml / +450ml）
+    function addWater(ml) {
+      state.water.todayMl = Math.max(0, (state.water.todayMl || 0) + ml);
+      saveState();
+      renderWater();
+      interactSheep('feed', `飲咗 +${ml}ml 水！羊羊陪你補水～💧`);
+    }
+
+    function resetWater() {
+      state.water.todayMl = 0;
+      saveState();
+      renderWater();
+    }
+
+    function updateWaterGoal(val) {
+      const g = parseInt(val, 10);
+      if (!isNaN(g) && g >= 200 && g <= 10000) {
+        state.water.goal = g;
+        saveState();
+        renderWater();
+      }
+    }
+
+    function renderWater() {
+      const cur = state.water.todayMl || 0;
+      const goal = state.water.goal || 2000;
+      const pct = Math.min(100, Math.round((cur / goal) * 100));
+      document.getElementById('water-text').textContent = `${cur} / ${goal} ml`;
+      document.getElementById('water-bar').style.width = `${pct}%`;
+      document.getElementById('water-goal-input').value = goal;
+    }
+
+    // 自訂習慣打卡
+    function addCustomHabit() {
+      const input = document.getElementById('new-habit-input');
+      const title = input.value.trim();
+      if (!title) return;
+      state.customHabits.push({
+        id: 'h_' + Date.now(),
+        title,
+        done: false
+      });
+      input.value = '';
+      saveState();
+      renderCustomHabits();
+    }
+
+    function toggleCustomHabit(id) {
+      const item = state.customHabits.find(h => h.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      saveState();
+      renderCustomHabits();
+      if (item.done) {
+        interactSheep('pet', `完成「${item.title}」啦！好叻女～🌸`);
+      }
+    }
+
+    function deleteCustomHabit(id) {
+      state.customHabits = state.customHabits.filter(h => h.id !== id);
+      saveState();
+      renderCustomHabits();
+    }
+
+    function renderCustomHabits() {
+      const list = document.getElementById('custom-habits-list');
+      const doneCount = state.customHabits.filter(h => h.done).length;
+      document.getElementById('habit-progress-badge').textContent = `${doneCount} / ${state.customHabits.length} 完成`;
+
+      if (state.customHabits.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[#A59BAE] text-center py-2">未有自訂習慣，可以喺下面新增～</p>`;
+        return;
+      }
+
+      list.innerHTML = state.customHabits.map(h => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${h.done ? 'bg-[#ECFBF4] border border-[#C6EFE0]' : 'bg-[#FAF8FC] border border-[#EFEAF6]'}">
+          <button onclick="toggleCustomHabit('${h.id}')" class="flex items-center gap-2.5 flex-1 text-left">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${h.done ? 'bg-[#3BB286] text-white' : 'border-2 border-[#C8BED6] text-transparent'}">✓</span>
+            <span class="text-xs font-medium ${h.done ? 'line-through text-[#6B8E7F]' : 'text-[#4A4252]'}">${escapeHtml(h.title)}</span>
+          </button>
+          <button onclick="deleteCustomHabit('${h.id}')" class="text-xs text-[#B5ABC2] hover:text-[#D95D76] px-1.5">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // To-Do List
+    function addTodo() {
+      const input = document.getElementById('new-todo-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.todos.push({ id: 't_' + Date.now(), text, done: false });
+      input.value = '';
+      saveState();
+      renderTodos();
+    }
+
+    function toggleTodo(id) {
+      const t = state.todos.find(item => item.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      saveState();
+      renderTodos();
+    }
+
+    function clearCompletedTodos() {
+      state.todos = state.todos.filter(item => !item.done);
+      saveState();
+      renderTodos();
+    }
+
+    function renderTodos() {
+      const list = document.getElementById('todo-list');
+      if (state.todos.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[#A59BAE] text-center py-2">今日待辦事項清空晒！✨</p>`;
+        return;
+      }
+      list.innerHTML = state.todos.map(t => `
+        <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#FAF8FC]">
+          <button onclick="toggleTodo('${t.id}')" class="flex items-center gap-2 flex-1 text-left">
+            <span class="w-4 h-4 rounded-md flex items-center justify-center text-[10px] font-bold ${t.done ? 'bg-[#FF8FA3] text-white' : 'border border-[#C8BED6] text-transparent'}">✓</span>
+            <span class="text-xs ${t.done ? 'line-through text-[#A59BAE]' : 'text-[#4A4252]'}">${escapeHtml(t.text)}</span>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // 提醒設定與 JSON 備份還原
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        alert('呢個瀏覽器唔支援系統通知，但開啟住個 App 依然可以睇到提醒設定。');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        if (perm === 'granted') {
+          new Notification('羊羊日常小管家 🐑', { body: '通知權限已開啟！到點會提醒你打卡～' });
+        }
+      });
+    }
+
+    function toggleReminder(id) {
+      const r = state.reminders.find(item => item.id === id);
+      if (!r) return;
+      r.enabled = !r.enabled;
+      saveState();
+      renderReminders();
+    }
+
+    function updateReminderTime(id, timeVal) {
+      const r = state.reminders.find(item => item.id === id);
+      if (!r || !timeVal) return;
+      r.time = timeVal;
+      saveState();
+    }
+
+    function renderReminders() {
+      const list = document.getElementById('reminders-list');
+      list.innerHTML = state.reminders.map(r => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-[#FAF8FC] border border-[#EFEAF6]">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-[#4A4252] truncate">${escapeHtml(r.label)}</div>
+            <div class="text-[10px] text-[#8C8296]">週期：${escapeHtml(r.cycle)}</div>
+          </div>
+          <input type="time" value="${r.time}" onchange="updateReminderTime('${r.id}', this.value)" class="px-2 py-1 rounded-xl border border-[#E2DAEE] text-xs font-bold text-[#4A4252] bg-white" />
+          <button onclick="toggleReminder('${r.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition ${r.enabled ? 'bg-[#3BB286] text-white' : 'bg-gray-200 text-gray-500'}">
+            ${r.enabled ? '開' : '關'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `羊羊日常小管家備份_${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          state = Object.assign(createDefaultState(), imported);
+          saveState();
+          renderAll();
+          alert('備份資料已經成功還原！💖');
+        } catch (err) {
+          alert('JSON 檔案格式唔啱，請揀返正確嘅備份檔。');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Supplements 分頁邏輯
+    function addSupplement() {
+      const nameEl = document.getElementById('supp-name-input');
+      const doseEl = document.getElementById('supp-dose-input');
+      const timeEl = document.getElementById('supp-time-input');
+      const name = nameEl.value.trim();
+      if (!name) return;
+      state.supplements.push({
+        id: 's_' + Date.now(),
+        name,
+        dose: doseEl.value.trim() || '1 份',
+        timeOfDay: timeEl.value === 'evening' ? 'evening' : 'morning',
+        takenToday: false
+      });
+      nameEl.value = '';
+      doseEl.value = '';
+      saveState();
+      renderSupplements();
+    }
+
+    function toggleSupplement(id) {
+      const s = state.supplements.find(item => item.id === id);
+      if (!s) return;
+      s.takenToday = !s.takenToday;
+      saveState();
+      renderSupplements();
+      if (s.takenToday) {
+        interactSheep('feed', `食咗「${s.name}」啦！健康滿分～💊`);
+      }
+    }
+
+    function resetTodaySupplements() {
+      state.supplements.forEach(s => { s.takenToday = false; });
+      saveState();
+      renderSupplements();
+    }
+
+    function deleteSupplement(id) {
+      state.supplements = state.supplements.filter(item => item.id !== id);
+      saveState();
+      renderSupplements();
+    }
+
+    function renderSupplements() {
+      const morningItems = state.supplements.filter(s => s.timeOfDay !== 'evening');
+      const eveningItems = state.supplements.filter(s => s.timeOfDay === 'evening');
+
+      const mDone = morningItems.filter(s => s.takenToday).length;
+      const eDone = eveningItems.filter(s => s.takenToday).length;
+      document.getElementById('supp-morning-count').textContent = `${mDone} / ${morningItems.length}`;
+      document.getElementById('supp-evening-count').textContent = `${eDone} / ${eveningItems.length}`;
+
+      const drawList = (items, emptyText) => {
+        if (!items.length) return `<p class="text-xs text-[#A59BAE] text-center py-2">${emptyText}</p>`;
+        return items.map(s => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${s.takenToday ? 'bg-[#ECFBF4] border border-[#C6EFE0]' : 'bg-[#FAF8FC] border border-[#EFEAF6]'}">
+            <button onclick="toggleSupplement('${s.id}')" class="flex items-center gap-2.5 flex-1 text-left">
+              <span class="w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold ${s.takenToday ? 'bg-[#3BB286] text-white' : 'border-2 border-[#C8BED6] text-transparent'}">✓</span>
+              <div>
+                <div class="text-xs font-bold ${s.takenToday ? 'line-through text-[#6B8E7F]' : 'text-[#4A4252]'}">${escapeHtml(s.name)}</div>
+                <div class="text-[11px] text-[#8C8296]">藥量：${escapeHtml(s.dose)}</div>
+              </div>
+            </button>
+            <button onclick="deleteSupplement('${s.id}')" class="text-xs text-[#B5ABC2] hover:text-[#D95D76] px-1.5">✕</button>
+          </div>
+        `).join('');
+      };
+
+      document.getElementById('supp-morning-list').innerHTML = drawList(morningItems, '未有早上 Supplement');
+      document.getElementById('supp-evening-list').innerHTML = drawList(eveningItems, '未有晚上 Supplement');
+    }
+
+    // 身體運動分頁：體重折線圖 + 運動月曆
+    function addWeightRecord() {
+      const input = document.getElementById('weight-input');
+      const val = parseFloat(input.value);
+      if (isNaN(val) || val <= 20 || val >= 300) return;
+      state.weights.push({
+        id: 'w_' + Date.now(),
+        weight: Number(val.toFixed(1)),
+        date: getTodayStr()
+      });
+      input.value = '';
+      saveState();
+      renderWeightChart();
+    }
+
+    function renderWeightChart() {
+      const container = document.getElementById('weight-chart-container');
+      const chips = document.getElementById('weight-history-chips');
+      const badge = document.getElementById('latest-weight-badge');
+
+      if (!state.weights.length) {
+        badge.textContent = '最新：-- kg';
+        container.innerHTML = '尚未有體重數據，輸入第一個數字睇折線圖～';
+        chips.innerHTML = '';
+        return;
+      }
+
+      const recent = state.weights.slice(-10);
+      const latest = recent[recent.length - 1];
+      badge.textContent = `最新：${latest.weight} kg`;
+
+      chips.innerHTML = recent.slice().reverse().map(w => `
+        <span class="text-[11px] px-2.5 py-1 rounded-full bg-[#FFE4E1]/70 text-[#B84A62] whitespace-nowrap font-medium">
+          ${w.date.slice(5)} · ${w.weight}kg
+        </span>
+      `).join('');
+
+      if (recent.length === 1) {
+        container.innerHTML = `<div class="text-center text-xs text-[#6E637A]">已記錄 <b>${recent[0].weight} kg</b>（${recent[0].date}），再多一筆就會連成折線圖！</div>`;
+        return;
+      }
+
+      const values = recent.map(r => r.weight);
+      const minV = Math.min(...values) - 0.5;
+      const maxV = Math.max(...values) + 0.5;
+      const span = Math.max(0.5, maxV - minV);
+
+      const width = 320;
+      const height = 120;
+      const padX = 24;
+      const padY = 18;
+      const stepX = (width - padX * 2) / (recent.length - 1);
+
+      const points = recent.map((r, idx) => {
+        const x = padX + idx * stepX;
+        const y = height - padY - ((r.weight - minV) / span) * (height - padY * 2);
+        return { x, y, r };
+      });
+
+      const polylineStr = points.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const circlesStr = points.map(p => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="#FF8FA3" stroke="#FFFFFF" stroke-width="1.5"/>
+        <text x="${p.x.toFixed(1)}" y="${(p.y - 7).toFixed(1)}" text-anchor="middle" font-size="9" fill="#6E637A">${p.r.weight}</text>
+      `).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-full">
+          <polyline fill="none" stroke="#9D7FEA" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="${polylineStr}"/>
+          ${circlesStr}
+        </svg>
+      `;
+    }
+
+    function addWorkoutRecord() {
+      const typeEl = document.getElementById('workout-type-input');
+      const minsEl = document.getElementById('workout-mins-input');
+      const dateEl = document.getElementById('workout-date-input');
+      const type = typeEl.value.trim();
+      const mins = parseInt(minsEl.value, 10) || 30;
+      const date = dateEl.value || getTodayStr();
+      if (!type) return;
+
+      state.workouts.unshift({
+        id: 'wk_' + Date.now(),
+        type,
+        mins,
+        date
+      });
+      typeEl.value = '';
+      minsEl.value = '';
+      saveState();
+      renderWorkoutCalendar();
+      renderWorkoutRecords();
+      interactSheep('play', `做完「${type}」${mins} 分鐘！羊羊一齊郁一郁～🏃‍♀️`);
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarViewDate.setMonth(calendarViewDate.getMonth() + delta);
+      renderWorkoutCalendar();
+    }
+
+    function renderWorkoutCalendar() {
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      document.getElementById('calendar-month-label').textContent = `${year}年 ${month + 1}月`;
+
+      const firstDayIndex = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+
+      const workoutDaysSet = new Set(
+        state.workouts.filter(w => w.date && w.date.startsWith(prefix)).map(w => w.date)
+      );
+      document.getElementById('month-workout-days').textContent = `本月已動 ${workoutDaysSet.size} 天`;
+
+      let cellsHtml = '';
+      for (let i = 0; i < firstDayIndex; i++) {
+        cellsHtml += `<div></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const ds = `${prefix}-${String(d).padStart(2, '0')}`;
+        const hasWk = workoutDaysSet.has(ds);
+        cellsHtml += `
+          <div class="h-8 rounded-xl flex flex-col items-center justify-center ${hasWk ? 'bg-[#3BB286] text-white font-bold shadow-xs' : 'bg-white text-[#4A4252]'}">
+            <span class="text-[11px] leading-none">${d}</span>
+            ${hasWk ? '<span class="text-[9px] leading-none mt-0.5">💪</span>' : ''}
+          </div>
+        `;
+      }
+      document.getElementById('workout-calendar-grid').innerHTML = cellsHtml;
+    }
+
+    function renderWorkoutRecords() {
+      const list = document.getElementById('workout-records-list');
+      if (!state.workouts.length) {
+        list.innerHTML = `<p class="text-xs text-[#A59BAE] text-center py-2">未有運動紀錄，即刻打第一張卡～</p>`;
+        return;
+      }
+      list.innerHTML = state.workouts.slice(0, 12).map(w => `
+        <div class="flex items-center justify-between text-xs p-2 rounded-xl bg-[#FAF8FC]">
+          <div>
+            <span class="font-bold text-[#247A5A]">💪 ${escapeHtml(w.type)}</span>
+            <span class="text-[#8C8296] ml-1.5">${w.mins} 分鐘</span>
+          </div>
+          <span class="text-[11px] text-[#8C8296]">${w.date}</span>
+        </div>
+      `).join('');
+    }
+
+    // 美容區邏輯
+    function selectBeautyCat(cat) {
+      activeBeautyCat = cat;
+      document.querySelectorAll('.beauty-cat-btn').forEach(btn => {
+        const isSelected = btn.getAttribute('data-cat') === cat;
+        btn.className = isSelected
+          ? 'beauty-cat-btn py-1.5 px-2 rounded-xl text-xs font-bold bg-[#FFE4E1] text-[#D95D76] border border-[#FF8FA3]'
+          : 'beauty-cat-btn py-1.5 px-2 rounded-xl text-xs font-bold bg-[#FAF8FC] text-[#6E637A] border border-[#EAE4F2]';
+      });
+    }
+
+    function addBeautyRecord() {
+      const itemEl = document.getElementById('beauty-item-input');
+      const noteEl = document.getElementById('beauty-note-input');
+      const dateEl = document.getElementById('beauty-date-input');
+      const item = itemEl.value.trim();
+      if (!item) return;
+
+      state.beautyLogs.unshift({
+        id: 'b_' + Date.now(),
+        category: activeBeautyCat,
+        item,
+        note: noteEl.value.trim(),
+        date: dateEl.value || getTodayStr()
+      });
+      itemEl.value = '';
+      noteEl.value = '';
+      saveState();
+      renderBeautyLogs();
+      interactSheep('pet', `靚靚保養「${item}」完成！越嚟越閃亮～✨`);
+    }
+
+    function filterBeautyLogs(cat) {
+      beautyFilter = cat;
+      ['all', 'mask', 'device', 'treatment'].forEach(k => {
+        const el = document.getElementById(`beauty-filter-${k}`);
+        if (!el) return;
+        el.className = k === cat
+          ? 'px-2 py-0.5 rounded-full bg-[#4A4252] text-white font-bold'
+          : 'px-2 py-0.5 rounded-full bg-[#F3EEF8] text-[#6E637A]';
+      });
+      renderBeautyLogs();
+    }
+
+    function deleteBeautyLog(id) {
+      state.beautyLogs = state.beautyLogs.filter(b => b.id !== id);
+      saveState();
+      renderBeautyLogs();
+    }
+
+    function renderBeautyLogs() {
+      const list = document.getElementById('beauty-records-list');
+      const catLabelMap = {
+        mask: '🎭 敷 Mask',
+        device: '🪄 美容儀',
+        treatment: '💆‍♀️ 美容項目'
+      };
+      const filtered = beautyFilter === 'all'
+        ? state.beautyLogs
+        : state.beautyLogs.filter(b => b.category === beautyFilter);
+
+      if (!filtered.length) {
+        list.innerHTML = `<p class="text-xs text-[#A59BAE] text-center py-3">呢個分類暫時未有紀錄～</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(b => `
+        <div class="p-2.5 rounded-2xl bg-[#FFF9FB] border border-[#FFE4E8] flex items-start justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFE4E1] text-[#D95D76]">${catLabelMap[b.category] || '✨ 保養'}</span>
+              <span class="text-[10px] text-[#8C8296]">${b.date}</span>
+            </div>
+            <div class="text-xs font-bold text-[#4A4252]">${escapeHtml(b.item)}</div>
+            ${b.note ? `<div class="text-[11px] text-[#7C7288] mt-0.5">${escapeHtml(b.note)}</div>` : ''}
+          </div>
+          <button onclick="deleteBeautyLog('${b.id}')" class="text-xs text-[#B5ABC2] hover:text-[#D95D76] px-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // 分期帳本邏輯
+    function addInstallment() {
+      const titleEl = document.getElementById('inst-title-input');
+      const cardEl = document.getElementById('inst-card-input');
+      const amtEl = document.getElementById('inst-amount-input');
+      const paidEl = document.getElementById('inst-paid-input');
+      const totalEl = document.getElementById('inst-total-input');
+
+      const title = titleEl.value.trim();
+      const monthlyAmount = parseFloat(amtEl.value);
+      const totalTerms = parseInt(totalEl.value, 10);
+      const paidTerms = Math.max(0, parseInt(paidEl.value || '0', 10));
+
+      if (!title || isNaN(monthlyAmount) || monthlyAmount <= 0 || isNaN(totalTerms) || totalTerms <= 0) return;
+
+      state.installments.push({
+        id: 'i_' + Date.now(),
+        title,
+        card: cardEl.value.trim() || '信用卡',
+        monthlyAmount,
+        paidTerms: Math.min(paidTerms, totalTerms),
+        totalTerms
+      });
+
+      titleEl.value = '';
+      cardEl.value = '';
+      amtEl.value = '';
+      paidEl.value = '';
+      totalEl.value = '';
+      saveState();
+      renderInstallments();
+    }
+
+    function advanceInstallmentTerm(id) {
+      const item = state.installments.find(i => i.id === id);
+      if (!item) return;
+      if (item.paidTerms < item.totalTerms) {
+        item.paidTerms += 1;
+        saveState();
+        renderInstallments();
+      }
+    }
+
+    function deleteInstallment(id) {
+      state.installments = state.installments.filter(i => i.id !== id);
+      saveState();
+      renderInstallments();
+    }
+
+    function renderInstallments() {
+      let monthlyTotal = 0;
+      let remainingTotal = 0;
+
+      state.installments.forEach(item => {
+        const remTerms = Math.max(0, item.totalTerms - item.paidTerms);
+        if (remTerms > 0) {
+          monthlyTotal += item.monthlyAmount;
+          remainingTotal += remTerms * item.monthlyAmount;
+        }
+      });
+
+      document.getElementById('inst-monthly-total').textContent = `$${monthlyTotal.toLocaleString()}`;
+      document.getElementById('inst-remaining-total').textContent = `$${remainingTotal.toLocaleString()}`;
+
+      const list = document.getElementById('installments-list');
+      if (!state.installments.length) {
+        list.innerHTML = `<div class="cute-card p-4 text-center text-xs text-[#A59BAE]">未有信用卡分期紀錄～</div>`;
+        return;
+      }
+
+      list.innerHTML = state.installments.map(item => {
+        const remTerms = Math.max(0, item.totalTerms - item.paidTerms);
+        const remAmount = remTerms * item.monthlyAmount;
+        const pct = Math.min(100, Math.round((item.paidTerms / item.totalTerms) * 100));
+        const completed = item.paidTerms >= item.totalTerms;
+
+        return `
+          <div class="cute-card p-3.5 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-[#4A4252]">${escapeHtml(item.title)}</div>
+                <div class="text-[11px] text-[#8C8296]">${escapeHtml(item.card)} · 每期 $${item.monthlyAmount.toLocaleString()}</div>
+              </div>
+              <button onclick="deleteInstallment('${item.id}')" class="text-xs text-[#B5ABC2] hover:text-[#D95D76]">✕</button>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-bold text-[#6E4FC2]">進度：${item.paidTerms} / ${item.totalTerms} 期 (${pct}%)</span>
+              <span class="text-[#8C8296]">剩餘尾數：$${remAmount.toLocaleString()}</span>
+            </div>
+
+            <div class="w-full h-2.5 bg-[#EFE6FD] rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-[#FF8FA3] to-[#9D7FEA] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+            </div>
+
+            <div class="flex justify-end pt-0.5">
+              <button onclick="advanceInstallmentTerm('${item.id}')" ${completed ? 'disabled' : ''} class="px-3 py-1 rounded-xl text-xs font-bold transition ${completed ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-[#EFE6FD] hover:bg-[#E1D2FC] text-[#6E4FC2] active:scale-95'}">
+                ${completed ? '已還清 🎉' : '已還 +1 期'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      renderPet();
+      renderWater();
+      renderCustomHabits();
+      renderTodos();
+      renderReminders();
+      renderSupplements();
+      renderWeightChart();
+      renderWorkoutCalendar();
+      renderWorkoutRecords();
+      renderBeautyLogs();
+      renderInstallments();
+    }
+
+    // 初始化
+    (function init() {
+      const today = getTodayStr();
+      document.getElementById('workout-date-input').value = today;
+      document.getElementById('beauty-date-input').value = today;
+      renderAll();
+      refreshHoroscope(false);
+    })();
+  </script>
+</body>
+</html>
+<!-- === PART 5 END === -->
